@@ -408,6 +408,12 @@ if [ -f "${HOME}/.pixi/bin/pixi" ]; then
    fi
 fi
 
+# add completions for https://github.com/pamburus/hl
+if [ "$(command -v hl)" ]; then
+  eval "$(hl --shell-completions bash)"
+fi
+
+
 # add direnv https://github.com/direnv/direnv/
 if [ "$(command -v direnv)" ]; then
   eval "$(direnv hook bash)"
