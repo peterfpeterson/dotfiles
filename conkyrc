@@ -15,7 +15,7 @@
 
 conky.config = {
     alignment = 'top_right',
-    xinerama_head = 2,
+    xinerama_head = 1,
     gap_x = 20,
 
     background = false,
