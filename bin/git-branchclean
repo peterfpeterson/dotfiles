@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+# git branchclean [-n] [base]
+# Delete local branches whose changes are already in <base>, including squash-merged ones.
+#   -n    dry run: only print what would be deleted
+#   base  defaults to upstream/main, then origin/main, then main
+set -euo pipefail
+
+dry=
+[[ ${1-} == -n ]] && { dry=1; shift; }
+base=${1-}
+if [[ -z $base ]]; then
+  for b in upstream/main origin/main main; do
+    git rev-parse -q --verify "$b" >/dev/null && { base=$b; break; }
+  done
+fi
+protect='^(main|release-next|ornl-next)$'
+# Cheap check, computed once: branches whose tip is already in base's history
+merged=$'\n'$(git branch --format='%(refname:short)' --merged "$base")$'\n'
+
+git for-each-ref --format='%(worktreepath)|%(refname:short)' refs/heads |
+while IFS='|' read -r wt b; do
+  [[ -n $wt ]] && continue                 # checked out here or in another worktree
+  [[ $b =~ $protect ]] && continue
+  if [[ $merged == *$'\n'"$b"$'\n'* ]]; then
+    how=merged
+  else
+    mb=$(git merge-base "$base" "$b") || continue
+    # One commit holding the branch's whole diff; '-' from git cherry means an
+    # equivalent patch (e.g. the squash commit) is already in base.
+    c=$(git commit-tree "$b^{tree}" -p "$mb" -m squash-check </dev/null)
+    [[ $(git cherry "$base" "$c") == -* ]] || continue
+    how=squashed
+  fi
+  if [[ -n $dry ]]; then
+    echo "would delete $b ($how)"
+  else
+    git branch -D "$b"
+  fi
+done

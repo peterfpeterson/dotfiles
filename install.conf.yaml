@@ -51,6 +51,7 @@
     ~/.bashrc:
     ~/bin/beamstatus.py: bin/beamstatus
     ~/bin/daysuntil: bin/daysuntil
+    ~/bin/git-branchclean: bin/git-branchclean
     ~/bin/git-publish-branch: willgit/bin/git-publish-branch
     ~/bin/git-rank-contributors: willgit/bin/git-rank-contributors
     ~/bin/git-show-merges: willgit/bin/git-show-merges
